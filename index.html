@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Persona Research & Consulting</title>
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --gray: #f1f5f9; }
+        body { font-family: 'Montserrat', sans-serif; background: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 100%; max-width: 380px; border-top: 6px solid var(--navy); }
+        input { width: 100%; padding: 15px; margin: 15px 0; border: 2px solid var(--gray); border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s; font-size: 16px; text-align: center; }
+        input:focus { border-color: var(--navy); }
+        button { background: var(--navy); color: var(--gold); border: none; padding: 15px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 16px; letter-spacing: 1px; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+        .error { color: #e74c3c; font-size: 13px; margin-bottom: 10px; display: none; font-weight: 600; }
+        footer { margin-top: 25px; font-size: 12px; color: #64748b; border-top: 1px solid var(--gray); padding-top: 15px; }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+    <div class="login-card">
+        <h2 style="color: var(--navy); margin-top: 0; text-transform: uppercase;">Akses Tes</h2>
+        <p style="font-size: 14px; color: #64748b;">Masukkan kode akses untuk memulai simulasi Advanced Assessment.</p>
+        
+        <input type="password" id="passInput" placeholder="Kode Akses">
+        <div id="errorMsg" class="error"></div>
+        <button onclick="validateAccess()">KONFIRMASI</button>
+
+        <footer>
+            <strong>Persona Research & Consulting</strong><br>
+            WA: 0877 4251 5786
+        </footer>
+    </div>
+
+    <script>
+        // Konfigurasi Protokol Keamanan
+        const SECURITY = {
+            key: "agung2002",
+            maxDevices: 3,
+            validityDays: 7,
+            creationDate: "2026-03-16", // Tanggal rilis sistem
+            target: "huruhadv2.html"
+        };
+
+        function validateAccess() {
+            const input = document.getElementById('passInput').value;
+            const errorDiv = document.getElementById('errorMsg');
+            const now = new Date();
+            const start = new Date(SECURITY.creationDate);
+            
+            // 1. Validasi Kedaluwarsa (7 Hari)
+            const diffDays = Math.ceil(Math.abs(now - start) / (1000 * 60 * 60 * 24));
+            if (diffDays > SECURITY.validityDays) {
+                errorDiv.innerText = "Masa aktif akses telah berakhir.";
+                errorDiv.style.display = "block";
+                return;
+            }
+
+            // 2. Validasi Password
+            if (input !== SECURITY.key) {
+                errorDiv.innerText = "Kode akses tidak valid.";
+                errorDiv.style.display = "block";
+                return;
+            }
+
+            // 3. Validasi Device Limit (Max 3 User)
+            let deviceLog = JSON.parse(localStorage.getItem('_prc_access_log') || '[]');
+            let deviceId = btoa(navigator.userAgent).substring(0, 16); // Simple fingerprint
+
+            if (!deviceLog.includes(deviceId)) {
+                if (deviceLog.length >= SECURITY.maxDevices) {
+                    errorDiv.innerText = "Batas maksimal 3 perangkat telah tercapai.";
+                    errorDiv.style.display = "block";
+                    return;
+                }
+                deviceLog.push(deviceId);
+                localStorage.setItem('_prc_access_log', JSON.stringify(deviceLog));
+            }
+
+            // Redirect jika semua syarat terpenuhi
+            window.location.href = SECURITY.target;
+        }
+
+        // Anti-Inspect Dasar
+        document.onkeydown = (e) => {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74))) return false;
+        };
+    </script>
+</body>
+</html>
